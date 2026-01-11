@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>لوحة التحكم</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header><h1>لوحة التحكم</h1></header>
+  <main>
+    <div class="cards">
+      {% for id, c in commands.items() %}
+      <div class="card" data-id="{{ id }}">
+        <div class="icon">{{ c.icon or "🔘" }}</div>
+        <div class="label">{{ c.label }}</div>
+        <button type="button" class="btn" onclick="run('{{ id }}', this)">تشغيل</button>
+        <div class="result" aria-live="polite"></div>
+      </div>
+      {% endfor %}
+    </div>
+  </main>
+
+<script>
+function safeParseJSON(text){
+  try { return JSON.parse(text); } catch(e) { return null; }
+}
+function post(url, cb){
+  if(window.fetch){
+    fetch(url, { method: 'POST', credentials: 'same-origin' })
+      .then(function(response){
+        var statusOk = response.ok;
+        return response.text().then(function(text){
+          var parsed = safeParseJSON(text);
+          cb(null, parsed !== null ? parsed : (text ? {text: text} : {}), statusOk);
+        }).catch(function(parseErr){
+          cb(null, {}, statusOk);
+        });
+      })
+      .catch(function(err){
+        cb(err);
+      });
+  } else {
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', url, true);
+    xhr.withCredentials = true;
+    xhr.onreadystatechange = function(){
+      if(xhr.readyState !== 4) return;
+      var ok = xhr.status >= 200 && xhr.status < 300;
+      var parsed = safeParseJSON(xhr.responseText);
+      cb(null, parsed !== null ? parsed : (xhr.responseText ? {text: xhr.responseText} : {}), ok);
+    };
+    xhr.onerror = function(e){ cb(e); };
+    xhr.send();
+  }
+}
+
+function run(id, btn){
+  btn.disabled = true;
+  var card = btn.closest('.card');
+  var resDiv = card.querySelector('.result');
+  resDiv.textContent = 'جارٍ التنفيذ...';
+  post('/run/' + encodeURIComponent(id), function(err, json, ok){
+    if(err){
+      resDiv.textContent = 'فشل الطلب: ' + (err.message || err);
+      console.error('POST error', err);
+    } else {
+      console.log('POST response', ok, json);
+      if(ok){
+        if(json && typeof json.rc !== 'undefined'){
+          resDiv.textContent = 'نجاح — rc=' + json.rc;
+        } else if(json && json.text){
+          resDiv.textContent = 'نجاح — ' + json.text;
+        } else {
+          resDiv.textContent = 'نجاح';
+        }
+      } else {
+        resDiv.textContent = 'خطأ: ' + (json && (json.error || json.text) ? (json.error || json.text) : 'استجابة غير ناجحة');
+      }
+    }
+    setTimeout(function(){ resDiv.textContent = ''; }, 3000);
+    btn.disabled = false;
+  });
+}
+</script>
+
+</body>
+</html>

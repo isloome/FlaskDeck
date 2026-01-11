@@ -1,0 +1,32 @@
+{
+  "mute": {
+    "label": "كتم/إلغاء الكتم",
+    "cmd": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+    "icon": "🔇"
+  },
+  "vol_up": {
+    "label": "رفع الصوت",
+    "cmd": "pactl set-sink-volume @DEFAULT_SINK@ +5%",
+    "icon": "🔊"
+  },
+  "vol_down": {
+    "label": "خفض الصوت",
+    "cmd": "pactl set-sink-volume @DEFAULT_SINK@ -5%",
+    "icon": "🔉"
+  },
+  "open_firefox": {
+    "label": "فتح فايرفوكس",
+    "cmd": "firefox",
+    "icon": "🌐"
+  },
+  "lock": {
+    "label": "قفل الشاشة",
+    "cmd": "gnome-screensaver-command -l",
+    "icon": "🔒"
+  },
+  "custom_script": {
+    "label": "تشغيل سكربت",
+    "cmd": "/home/<user>/scripts/do_stuff.sh",
+    "icon": "⚙️"
+  }
+}
